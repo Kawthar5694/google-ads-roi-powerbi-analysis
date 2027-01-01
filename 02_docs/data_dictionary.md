@@ -34,6 +34,12 @@ All relationships are **One-to-Many (`1:*`)** with **Single** cross-filter direc
 | `Dim_Keyword[Keyword_Key]` | `Fact_Funnel[Keyword_Key]` | `1:*` | Single |
 | `Dim_Campaign[Campaign_Key]` | `Fact_Funnel[Campaign_Key]` | `1:*` | Single |
 
+### Design Rationale: Why No Bridge Table or Fact-to-Fact Link?
+
+* **Conformed Dimensions Are Sufficient:** All dashboard visuals slice metrics by Date, Device, Keyword, and Campaign. Because these four dimensions connect to both `Fact_Ads_Performance` and `Fact_Funnel` via `1:*` single-direction relationships, any filter automatically propagates to both fact tables in sync.
+* **No Many-to-Many or Ad-Level Cross-Filtering:** A Bridge Table (such as a dedicated `Dim_Ad` table on `Ad_ID`) is only necessary when resolving a true Many-to-Many relationship or when a visual requires displaying financial metrics and funnel stages side by side for an individual `Ad_ID`. Neither case exists in this report.
+* **Avoiding Ambiguous Filter Paths:** Connecting `Fact_Ads_Performance` directly to `Fact_Funnel` or enabling bi-directional cross-filtering would introduce ambiguous filter paths in the VertiPaq engine, degrading performance and risking incorrect DAX evaluations.
+
 ---
 
 ## 3. Column-Level Dictionary
